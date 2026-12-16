@@ -54,6 +54,7 @@ namespace Retorno360Tacna.FORMS
             panelCargando = new Panel();
             lblCargando = new Label();
             progressBarCargando = new ProgressBar();
+            ChkBMS = new CheckBox();
             panelFiltros.SuspendLayout();
             panelContenido.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvMateriaPrima).BeginInit();
@@ -67,6 +68,7 @@ namespace Retorno360Tacna.FORMS
             // panelFiltros
             // 
             panelFiltros.BackColor = Color.FromArgb(240, 240, 240);
+            panelFiltros.Controls.Add(ChkBMS);
             panelFiltros.Controls.Add(lblRazonSocial);
             panelFiltros.Controls.Add(cboRazonSocial);
             panelFiltros.Controls.Add(lblBaseDatos);
@@ -506,6 +508,18 @@ namespace Retorno360Tacna.FORMS
             progressBarCargando.Style = ProgressBarStyle.Marquee;
             progressBarCargando.TabIndex = 1;
             // 
+            // ChkBMS
+            // 
+            ChkBMS.AutoSize = true;
+            ChkBMS.Font = new Font("Segoe UI", 9F);
+            ChkBMS.Location = new Point(586, 67);
+            ChkBMS.Name = "ChkBMS";
+            ChkBMS.Size = new Size(156, 19);
+            ChkBMS.TabIndex = 18;
+            ChkBMS.Text = "Usar Bases de datos BMS";
+            ChkBMS.UseVisualStyleBackColor = true;
+            ChkBMS.CheckedChanged += ChkBMS_CheckedChanged;
+            // 
             // FrmCatalogoPartes
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -565,5 +579,6 @@ namespace Retorno360Tacna.FORMS
         private ProgressBar progressBarCargando;
         private Button btnCargarInventario;
         private CheckBox chkCargarTodasRazonesEmpresas;
+        private CheckBox ChkBMS;
     }
 }

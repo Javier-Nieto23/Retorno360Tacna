@@ -108,7 +108,7 @@ namespace Retorno360Tacna.FORMS
             // NoCumplen stays as previously defined (based on Cumplen vs TotalSubidos)
             public int NoCumplen => Math.Max(0, TotalSubidos - Cumplen);
 
-            // PorcentajeCumplimiento debe reflejar pctBaseLimpia = (No.Parte en BOM con pedimento) / (Vigente BOM)
+            // PorcentajeCumplimiento debe reflejar pctBaseLimpia = (No. Parte en BOM con pedimento) / (Vigente BOM)
             // Usamos 'Cumplen' como numerador (partes que están en BOM y en pedimento) para evitar porcentajes > 100%.
             public double PorcentajeCumplimiento => EnBom == 0 ? 0D : Math.Round((double)Cumplen * 100D / EnBom, 2);
 
@@ -297,7 +297,11 @@ namespace Retorno360Tacna.FORMS
             try
             {
                 List<RazonSocial> razones;
-                if (chkUsarPerfil.Checked && usuarioActual != null && perfilService != null)
+                if (ChkBMS.Checked)
+                {
+                    razones = catalogoService.ObtenerRazonesSocialesBms();
+                }
+                else if (chkUsarPerfil.Checked && usuarioActual != null && perfilService != null)
                     razones = perfilService.ObtenerRazonesSocialesDePerfil(usuarioActual.IdUsuario);
                 else
                     razones = catalogoService.ObtenerRazonesSociales();
@@ -310,6 +314,9 @@ namespace Retorno360Tacna.FORMS
                 {
                     cboRazonSocial.SelectedIndex = -1;
                 }
+
+                cboBaseDatos.DataSource = null;
+                cboBaseDatos.Enabled = false;
             }
             catch (Exception ex)
             {
@@ -343,7 +350,9 @@ namespace Retorno360Tacna.FORMS
             try
             {
                 List<string> basesDatos;
-                if (chkUsarPerfil.Checked && usuarioActual != null && perfilService != null)
+                if (ChkBMS.Checked)
+                    basesDatos = catalogoService.ObtenerBasesDatosRazonBms(idRazon);
+                else if (chkUsarPerfil.Checked && usuarioActual != null && perfilService != null)
                     basesDatos = perfilService.ObtenerBasesDatosDePerfilPorRazon(usuarioActual.IdUsuario, idRazon);
                 else
                     basesDatos = catalogoService.ObtenerBasesDatosRazon(idRazon);
@@ -370,6 +379,19 @@ namespace Retorno360Tacna.FORMS
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 cboBaseDatos.DataSource = null;
                 cboBaseDatos.Enabled = false;
+            }
+        }
+
+        private void ChkBMS_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                CargarRazonesSociales();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al cambiar modo BMS: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -661,7 +683,9 @@ namespace Retorno360Tacna.FORMS
                     try
                     {
                         Conexion conexion = new Conexion();
-                        string sqlRaz = "SELECT DISTINCT r.IdRazon, r.NOMBRE_RAZON FROM RAZONXTABLA r JOIN NOM_TABLARAZON n ON n.IdRazon = r.IdRazon";
+                        string sqlRaz = ChkBMS.Checked
+                            ? "SELECT DISTINCT r.IdRazon, r.NOMBRE_RAZON FROM RAZONXTABLA_BMS r WHERE r.DB LIKE 'BMS[_]%'"
+                            : "SELECT DISTINCT r.IdRazon, r.NOMBRE_RAZON FROM RAZONXTABLA r JOIN NOM_TABLARAZON n ON n.IdRazon = r.IdRazon";
                         using (SqlConnection connection = new SqlConnection(conexion.GetConnectionString()))
                         using (SqlCommand cmdRaz = new SqlCommand(sqlRaz, connection))
                         using (SqlDataAdapter daRaz = new SqlDataAdapter(cmdRaz))
@@ -702,7 +726,9 @@ namespace Retorno360Tacna.FORMS
                         try
                         {
                             Conexion conexion2 = new Conexion();
-                            string sqlEmp = "SELECT IdTabla, NOMBRE_TABLA FROM NOM_TABLARAZON WHERE IdRazon = @IdRazon ORDER BY NOMBRE_TABLA";
+                            string sqlEmp = ChkBMS.Checked
+                                ? "SELECT IdTabla, NOMBRE_TABLA FROM NOM_TABLARAZON WHERE IdRazon = @IdRazon AND NOMBRE_TABLA LIKE 'BMS[_]%' ORDER BY NOMBRE_TABLA"
+                                : "SELECT IdTabla, NOMBRE_TABLA FROM NOM_TABLARAZON WHERE IdRazon = @IdRazon ORDER BY NOMBRE_TABLA";
                             // Usar API asíncrona para no bloquear UI
                             using (SqlConnection connection2 = new SqlConnection(conexion2.GetConnectionString()))
                             using (SqlCommand cmdEmpList = new SqlCommand(sqlEmp, connection2))
@@ -781,7 +807,7 @@ namespace Retorno360Tacna.FORMS
                         sbLog.AppendLine($"Advertencia: no se pudo asegurar tabla Catalogo_Partes: {ex.Message}");
                     }
 
-                    var resultados = await invSvc.ConsultarInventariosPorEmpresasAsync(empresas, System.Threading.CancellationToken.None);
+                    var resultados = await invSvc.ConsultarInventariosPorEmpresasAsync(empresas, ChkBMS.Checked, System.Threading.CancellationToken.None);
 
                     // Volcar resultados a tabla staging para exportación/consulta posterior
                     try
@@ -1951,9 +1977,9 @@ namespace Retorno360Tacna.FORMS
             for (int i = 0; i < agrupado.Count; i++)
             {
                 var item = agrupado[i];
-                float barHeight = (float)item.Total / maxValue * chartHeight;
-                float x = marginLeft + (i * barSpacing) + (barSpacing - barWidth) / 2;
-                float y = marginTop + chartHeight - barHeight;
+                var barHeight = (float)item.Total / maxValue * chartHeight;
+                var x = marginLeft + (i * barSpacing) + (barSpacing - barWidth) / 2;
+                var y = marginTop + chartHeight - barHeight;
 
                 SKColor barColor = colores[i % colores.Length];
 

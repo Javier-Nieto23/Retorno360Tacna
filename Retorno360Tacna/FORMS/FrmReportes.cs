@@ -103,6 +103,7 @@ namespace Retorno360Tacna.FORMS
 
             panelGraficaIVA.Visible = false;
             MostrarGraficaActual();
+            AjustarControles();
 
             // Deshabilitar botón PDF al inicio
             btnGenerarPDF.Enabled = false;
@@ -131,14 +132,71 @@ namespace Retorno360Tacna.FORMS
                 // El panelResumen ahora usa Dock = DockStyle.Bottom
                 // por lo que no necesitamos ajustar su posición manualmente
 
+                AjustarPanelesResultados();
+
                 AjustarAreaGrafica(chartIGI, panelGrafica, lblTituloGrafica);
-                AjustarAreaGrafica(chartIVA, panelGrafica, lblTituloGrafica);
+                AjustarAreaGrafica(chartIVA, panelGraficaIVA, lblTituloGraficaIVA);
 
                 this.ResumeLayout(true);
             }
             catch
             {
                 // Evitar errores durante el redimensionamiento
+            }
+        }
+
+        private void AjustarPanelesResultados()
+        {
+            try
+            {
+                if (panelContenidoIzquierdo == null)
+                    return;
+
+                int altoDisponible = panelContenidoIzquierdo.ClientSize.Height;
+                int anchoResultados = panelResultados.ClientSize.Width;
+                if (altoDisponible <= 0)
+                    return;
+
+                int minAnchoTot = panelResultados.Padding.Left + panelResultados.Padding.Right + 320 + 360;
+                if (anchoResultados < minAnchoTot)
+                    anchoResultados = minAnchoTot;
+
+                // Ajustar el ancho de la gráfica al tamaño real de ventana
+                int anchoGrafica = Math.Max(380, Math.Min(500, (int)(anchoResultados * 0.35)));
+                int top = panelResultados.Padding.Top;
+                int altoGrafica = Math.Max(260, panelResultados.ClientSize.Height - panelResultados.Padding.Top - panelResultados.Padding.Bottom);
+                int xGrafica = panelResultados.ClientSize.Width - panelResultados.Padding.Right - anchoGrafica;
+
+                panelGrafica.SetBounds(xGrafica, top, anchoGrafica, altoGrafica);
+                panelGraficaIVA.SetBounds(xGrafica, top, anchoGrafica, altoGrafica);
+
+                // Ajustar la columna izquierda para no invadir el área de gráfica
+                int xContenido = panelResultados.Padding.Left;
+                int anchoContenido = Math.Max(500, xGrafica - xContenido - 10);
+                panelContenidoIzquierdo.SetBounds(xContenido, top, anchoContenido, altoGrafica);
+
+                // Mantener ambos paneles en la misma posición; la visibilidad define cuál se muestra.
+                panelGraficaIVA.Location = panelGrafica.Location;
+
+                // Reservar espacio para resumen inferior
+                int altoResumen = Math.Max(130, Math.Min(190, (int)(altoDisponible * 0.22)));
+                panelResumen.Height = altoResumen;
+
+                // Dos grids compactos para que se distingan sin ocupar todo el panel
+                int espacioParaGrids = Math.Max(320, altoDisponible - altoResumen - 10);
+                int altoIgi = Math.Max(130, Math.Min(210, espacioParaGrids / 2));
+                int altoIva = Math.Max(120, Math.Min(200, espacioParaGrids - altoIgi));
+
+                dgvReporteIGI.Height = altoIgi;
+                dgvReporteIVA.Height = altoIva;
+
+                // Compactar columnas para que no se oculten campos importantes
+                dgvReporteIGI.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
+                dgvReporteIVA.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
+            }
+            catch
+            {
+                // evitar error visual en resize
             }
         }
 
@@ -149,12 +207,24 @@ namespace Retorno360Tacna.FORMS
 
             int margen = 10;
             int top = titulo.Bottom + 8;
+            // Asegurarse de usar ClientSize para cálculos de ancho y alto
             int ancho = Math.Max(100, panelContenedor.ClientSize.Width - (margen * 2));
             int alto = Math.Max(120, panelContenedor.ClientSize.Height - top - margen);
 
-            chart.Location = new Point(margen, top);
-            chart.Size = new Size(ancho, alto);
-            chart.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            // Usar Dock = Fill cuando el panel tenga un único control gráfico para simplificar
+            // y asegurar comportamiento de redimensionamiento consistente.
+            if (panelContenedor.Controls.Count == 1 && panelContenedor.Controls.OfType<CartesianChart>().Any())
+            {
+                chart.Dock = DockStyle.Fill;
+                chart.Margin = new Padding(margen);
+            }
+            else
+            {
+                chart.Location = new Point(margen, top);
+                chart.Size = new Size(ancho, alto);
+                chart.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            }
+
             chart.BringToFront();
         }
 
@@ -385,13 +455,6 @@ namespace Retorno360Tacna.FORMS
 
         private async void btnConsultar_Click(object sender, EventArgs e)
         {
-            // ── Modo perfil: consulta por empresas guardadas del usuario ───────
-            if (chkUsarPerfil.Checked && usuarioActual != null && perfilService != null)
-            {
-                await ConsultarConPerfilAsync();
-                return;
-            }
-
             // ── Modo normal ────────────────────────────────────────────────────
             if (cmbRazonSocial.SelectedItem == null)
             {
@@ -413,100 +476,6 @@ namespace Retorno360Tacna.FORMS
             }
 
             await GenerarReporte();
-        }
-
-        /// <summary>
-        /// Flujo exclusivo del modo perfil: obtiene razones + empresas del usuario,
-        /// pregunta por razón si hay más de una, y abre FrmResultadosPerfilIGI.
-        /// </summary>
-        private async Task ConsultarConPerfilAsync()
-        {
-            if (dtpFechaInicio.Value > dtpFechaFin.Value)
-            {
-                MessageBox.Show("La fecha inicial no puede ser mayor a la fecha final",
-                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            // 1. Obtener razones sociales del perfil
-            List<MODELS.RazonSocial> razonesPerfil;
-            try
-            {
-                razonesPerfil = await Task.Run(() =>
-                    perfilService!.ObtenerRazonesSocialesDePerfil(usuarioActual!.IdUsuario));
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error al leer el perfil del usuario:\n{ex.Message}",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            if (razonesPerfil.Count == 0)
-            {
-                MessageBox.Show("Tu perfil no tiene razones sociales configuradas.\n" +
-                    "Ve a Configuración → Usuarios y empresas para asignarlas.",
-                    "Perfil vacío", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            // 2. Si hay más de una razón social, preguntar cuál consultar primero
-            MODELS.RazonSocial razonElegida;
-            if (razonesPerfil.Count == 1)
-            {
-                razonElegida = razonesPerfil[0];
-            }
-            else
-            {
-                using var dlg = new FrmSeleccionRazonPerfil(razonesPerfil);
-                if (dlg.ShowDialog(this) != DialogResult.OK || dlg.RazonSeleccionada == null)
-                    return;
-                razonElegida = dlg.RazonSeleccionada;
-            }
-
-            // 3. Obtener las empresas (bases de datos) del perfil para esa razón
-            List<string> empresas;
-            try
-            {
-                empresas = await Task.Run(() =>
-                    perfilService!.ObtenerBasesDatosDePerfilPorRazon(
-                        usuarioActual!.IdUsuario, razonElegida.IdRazon));
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error al obtener las empresas del perfil:\n{ex.Message}",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            if (empresas.Count == 0)
-            {
-                MessageBox.Show($"No hay empresas configuradas en tu perfil para la razón social «{razonElegida.NombreRazon}».\n" +
-                    "Ve a Configuración → Usuarios y empresas para asignarlas.",
-                    "Sin empresas", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            // 4. Abrir el form de resultados por perfil
-            var frmResultados = new FrmResultadosPerfilIGI(
-                reporteService,
-                razonElegida,
-                empresas,
-                dtpFechaInicio.Value.Date,
-                dtpFechaFin.Value.Date);
-
-            // Mostrar embebido en el panel principal del MainMenu si es posible,
-            // sino como formulario flotante independiente
-            var mainMenu = this.FindForm() as MainMenu;
-            if (mainMenu != null)
-            {
-                mainMenu.MostrarFormularioEnPanel(frmResultados, limpiarPanelPrimero: false);
-            }
-            else
-            {
-                frmResultados.FormBorderStyle = FormBorderStyle.Sizable;
-                frmResultados.ShowDialog(this);
-            }
         }
 
         private async Task GenerarReporte()
@@ -1441,17 +1410,6 @@ namespace Retorno360Tacna.FORMS
 
         #region Resumen y Gráficas (IGI / IVA)
 
-        private void MostrarResumen(ResumenIGI resumen)
-        {
-            lblResumenInfo.Text = $"📊 Total Pedimentos: {resumen.TotalPedimentos} | " +
-                                  $"💰 IGI Pagado: {resumen.TotalIGI_Pagado:C2} | " +
-                                  $"🧮 IGI Calculado: {resumen.TotalIGI_Calculado:C2} | " +
-                                  $"📈 Diferencia: {resumen.DiferenciaTotal:C2} | " +
-                                  $"💵 IVA Pagado: {resumen.TotalIVA_Pagado:C2}";
-
-            // Actualizar gráfica
-            ActualizarGrafica(resumen);
-        }
 
         private void MostrarResumenPorFormaPago(ResumenIGI resumen)
         {
@@ -1597,12 +1555,12 @@ namespace Retorno360Tacna.FORMS
                 Visible = false
             };
 
-            // Agregar al mismo panel de gráfica principal
-            panelGrafica.Controls.Add(chartIVA);
+            // Agregar al panel de gráfica IVA
+            panelGraficaIVA.Controls.Add(chartIVA);
             // Asegurar orden y visibilidad correcta
-            panelGrafica.Controls.SetChildIndex(chartIVA, 0);
+            panelGraficaIVA.Controls.SetChildIndex(chartIVA, 0);
             chartIVA.BringToFront();
-            AjustarAreaGrafica(chartIVA, panelGrafica, lblTituloGrafica);
+            AjustarAreaGrafica(chartIVA, panelGraficaIVA, lblTituloGraficaIVA);
             chartIVA.Visible = false;
 
             // Configuración inicial vacía
@@ -1689,19 +1647,29 @@ namespace Retorno360Tacna.FORMS
                 }
 
                 var datosPorMes = tablaIGI.Rows.Cast<System.Data.DataRow>()
-                    .Select(r => new
+                    .Select(r =>
                     {
-                        Anio = ObtenerValorEntero(r, "Año", "A�o"),
-                        Mes = ObtenerValorEntero(r, "Mes"),
-                        FormaPago = r["FormaPago_IGI"]?.ToString()?.Trim() ?? string.Empty,
-                        Pagado = r["IGI_Pagado"] == DBNull.Value ? 0m : Convert.ToDecimal(r["IGI_Pagado"]),
-                        Calculado = r["IGI_Calculado"] == DBNull.Value ? 0m : Convert.ToDecimal(r["IGI_Calculado"]),
-                        Diferencia = r["Diferencia_IGI"] == DBNull.Value ? 0m : Convert.ToDecimal(r["Diferencia_IGI"])
+                        int anio = ObtenerValorEntero(r, "Año", "A�o");
+                        int mes = ObtenerValorEntero(r, "Mes");
+                        string periodo = string.Empty;
+
+                        if (anio > 0 && mes > 0)
+                            periodo = $"{ObtenerNombreMes(mes)} {anio}";
+                        else if (r.Table.Columns.Contains("Periodo") && r["Periodo"] != DBNull.Value)
+                            periodo = r["Periodo"]?.ToString()?.Trim() ?? string.Empty;
+                        else if (r.Table.Columns.Contains("MES") && r["MES"] != DBNull.Value)
+                            periodo = r["MES"]?.ToString()?.Trim() ?? string.Empty;
+
+                        return new
+                        {
+                            Periodo = string.IsNullOrWhiteSpace(periodo) ? "Sin periodo" : periodo,
+                            FormaPago = r["FormaPago_IGI"]?.ToString()?.Trim() ?? string.Empty,
+                            Pagado = r["IGI_Pagado"] == DBNull.Value ? 0m : Convert.ToDecimal(r["IGI_Pagado"]),
+                            Calculado = r["IGI_Calculado"] == DBNull.Value ? 0m : Convert.ToDecimal(r["IGI_Calculado"]),
+                            Diferencia = r["Diferencia_IGI"] == DBNull.Value ? 0m : Convert.ToDecimal(r["Diferencia_IGI"])
+                        };
                     })
-                    .Where(x => x.Anio > 0 && x.Mes > 0 && (x.FormaPago == "0" || x.FormaPago == "5"))
-                    .OrderBy(x => x.Anio)
-                    .ThenBy(x => x.Mes)
-                    .ThenBy(x => x.FormaPago)
+                    .Where(x => x.FormaPago == "0" || x.FormaPago == "5")
                     .ToList();
 
                 if (datosPorMes.Count == 0)
@@ -1746,7 +1714,7 @@ namespace Retorno360Tacna.FORMS
 
                     pagadoPorcentajes.Add(porcPagado);
                     diferenciaPorcentajes.Add(porcDiferencia);
-                    labels.Add($"{ObtenerNombreMes(dato.Mes)} FP-{dato.FormaPago}");
+                    labels.Add($"{dato.Periodo} FP-{dato.FormaPago}");
                 }
 
                 System.Diagnostics.Debug.WriteLine($"[ActualizarGraficaPorFormaPago] labels={labels.Count} pagadoValues={pagadoValues.Count} diferenciaValues={diferenciaValues.Count}");
@@ -1901,17 +1869,27 @@ namespace Retorno360Tacna.FORMS
                 }
 
                 var datosPorMes = tablaIVA.Rows.Cast<System.Data.DataRow>()
-                    .Select(r => new
+                    .Select(r =>
                     {
-                        Anio = ObtenerValorEntero(r, "Año", "A�o"),
-                        Mes = ObtenerValorEntero(r, "Mes"),
-                        FormaPago = r["FormaPago_IVA"]?.ToString()?.Trim() ?? string.Empty,
-                        IVAPagado = r["IVA_Pagado"] == DBNull.Value ? 0m : Convert.ToDecimal(r["IVA_Pagado"])
+                        int anio = ObtenerValorEntero(r, "Año", "A�o");
+                        int mes = ObtenerValorEntero(r, "Mes");
+                        string periodo = string.Empty;
+
+                        if (anio > 0 && mes > 0)
+                            periodo = $"{ObtenerNombreMes(mes)} {anio}";
+                        else if (r.Table.Columns.Contains("Periodo") && r["Periodo"] != DBNull.Value)
+                            periodo = r["Periodo"]?.ToString()?.Trim() ?? string.Empty;
+                        else if (r.Table.Columns.Contains("MES") && r["MES"] != DBNull.Value)
+                            periodo = r["MES"]?.ToString()?.Trim() ?? string.Empty;
+
+                        return new
+                        {
+                            Periodo = string.IsNullOrWhiteSpace(periodo) ? "Sin periodo" : periodo,
+                            FormaPago = r["FormaPago_IVA"]?.ToString()?.Trim() ?? string.Empty,
+                            IVAPagado = r["IVA_Pagado"] == DBNull.Value ? 0m : Convert.ToDecimal(r["IVA_Pagado"])
+                        };
                     })
-                    .Where(x => x.Anio > 0 && x.Mes > 0 && (x.FormaPago == "0" || x.FormaPago == "21"))
-                    .OrderBy(x => x.Anio)
-                    .ThenBy(x => x.Mes)
-                    .ThenBy(x => x.FormaPago)
+                    .Where(x => x.FormaPago == "0" || x.FormaPago == "21")
                     .ToList();
 
                 if (datosPorMes.Count == 0)
@@ -1931,7 +1909,7 @@ namespace Retorno360Tacna.FORMS
                     decimal ivaPagado = dato.IVAPagado;
                     ivaPagadoValues.Add((double)ivaPagado);
                     ivaPorcentajes.Add(100d);
-                    labels.Add($"{ObtenerNombreMes(dato.Mes)} FP-{dato.FormaPago}");
+                    labels.Add($"{dato.Periodo} FP-{dato.FormaPago}");
                 }
                 System.Diagnostics.Debug.WriteLine($"[ActualizarGraficaIVAPorFormaPago] labels={labels.Count} ivaValues={ivaPagadoValues.Count}");
 
@@ -2011,7 +1989,7 @@ namespace Retorno360Tacna.FORMS
                                     Padding = new LiveChartsCore.Drawing.Padding(8)
                                 };
 
-                                AjustarAreaGrafica(chartIVA, panelGrafica, lblTituloGrafica);
+                                AjustarAreaGrafica(chartIVA, panelGraficaIVA, lblTituloGraficaIVA);
                                 // Asegurar visibilidad correcta según la gráfica actual
                                 chartIVA.Visible = (graficaActual == 1);
                                 MostrarGraficaActual();
@@ -2082,15 +2060,15 @@ namespace Retorno360Tacna.FORMS
                                 // Mostrar solo si la gráfica IVA es la actual
                                 cartesianIVA.Visible = (graficaActual == 1);
 
-                                panelGrafica.Controls.Add(cartesianIVA);
-                                panelGrafica.Controls.SetChildIndex(cartesianIVA, 0);
+                                panelGraficaIVA.Controls.Add(cartesianIVA);
+                                panelGraficaIVA.Controls.SetChildIndex(cartesianIVA, 0);
                                 chartIVA = cartesianIVA;
 
-                                AjustarAreaGrafica(chartIVA, panelGrafica, lblTituloGrafica);
+                                AjustarAreaGrafica(chartIVA, panelGraficaIVA, lblTituloGraficaIVA);
                                 MostrarGraficaActual();
                                 try { chartIVA.Update(); } catch { }
                                 try { chartIVA.Refresh(); } catch { }
-                                try { panelGrafica.Refresh(); } catch { }
+                                try { panelGraficaIVA.Refresh(); } catch { }
                             }
                         }
                         catch { }
@@ -2154,9 +2132,13 @@ namespace Retorno360Tacna.FORMS
 
         private void MostrarGraficaActual()
         {
-            panelGrafica.Visible = true;
-            panelGrafica.BringToFront();
-            panelGraficaIVA.Visible = false;
+            panelGrafica.Visible = graficaActual == 0;
+            panelGraficaIVA.Visible = graficaActual == 1;
+
+            if (panelGrafica.Visible)
+                panelGrafica.BringToFront();
+            if (panelGraficaIVA.Visible)
+                panelGraficaIVA.BringToFront();
 
             if (chartIGI != null)
             {
@@ -2201,7 +2183,7 @@ namespace Retorno360Tacna.FORMS
                     }
                     chartIVA?.Refresh();
                     chartIVA?.Invalidate();
-                    try { panelGrafica?.Refresh(); } catch { }
+                    try { panelGraficaIVA?.Refresh(); } catch { }
                 }
 
                 // Procesar eventos pendientes para asegurar que el control se repinte inmediatamente
@@ -2303,6 +2285,7 @@ namespace Retorno360Tacna.FORMS
             // Cambiar índice de gráfica (ciclo entre 0 y 1)
             graficaActual = (graficaActual + direccion + 2) % 2;
 
+            AjustarControles();
             MostrarGraficaActual();
 
             if (graficaActual == 0)
@@ -2451,144 +2434,12 @@ namespace Retorno360Tacna.FORMS
                         btnExportarExcel.Enabled = false;
                         lblProgreso.Text = "Generando archivo Excel...";
 
-                        // Crear workbook de Excel
-                        using (var workbook = new XLWorkbook())
-                        {
-                            // Hoja 1: Reporte IGI
-                            var worksheetIGI = workbook.Worksheets.Add("Reporte IGI");
-                            var tablaIGI = dgvReporteIGI.DataSource as System.Data.DataTable;
+                        var exportData = new ExcelReporteExportData(
+                            dgvReporteIGI.DataSource as System.Data.DataTable,
+                            dgvReporteIVA.DataSource as System.Data.DataTable,
+                            reporteActual);
 
-                            if (tablaIGI != null && tablaIGI.Rows.Count > 0)
-                            {
-                                // Agregar encabezados
-                                for (int col = 0; col < tablaIGI.Columns.Count; col++)
-                                {
-                                    worksheetIGI.Cell(1, col + 1).Value = tablaIGI.Columns[col].ColumnName;
-                                    worksheetIGI.Cell(1, col + 1).Style.Font.Bold = true;
-                                    worksheetIGI.Cell(1, col + 1).Style.Fill.BackgroundColor = XLColor.FromArgb(41, 128, 185);
-                                    worksheetIGI.Cell(1, col + 1).Style.Font.FontColor = XLColor.White;
-                                    worksheetIGI.Cell(1, col + 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                                }
-
-                                // Agregar datos
-                                for (int row = 0; row < tablaIGI.Rows.Count; row++)
-                                {
-                                    for (int col = 0; col < tablaIGI.Columns.Count; col++)
-                                    {
-                                        var valor = tablaIGI.Rows[row][col];
-                                        var cell = worksheetIGI.Cell(row + 2, col + 1);
-
-                                        if (valor is decimal || valor is double || valor is float)
-                                        {
-                                            cell.Value = Convert.ToDecimal(valor);
-                                            cell.Style.NumberFormat.Format = "$#,##0.00";
-                                        }
-                                        else
-                                        {
-                                            cell.Value = valor?.ToString() ?? "";
-                                        }
-                                    }
-                                }
-
-                                // Ajustar ancho de columnas
-                                worksheetIGI.Columns().AdjustToContents();
-                            }
-
-                            // Hoja 2: Reporte IVA
-                            var worksheetIVA = workbook.Worksheets.Add("Reporte IVA");
-                            var tablaIVA = dgvReporteIVA.DataSource as System.Data.DataTable;
-
-                            if (tablaIVA != null && tablaIVA.Rows.Count > 0)
-                            {
-                                // Agregar encabezados
-                                for (int col = 0; col < tablaIVA.Columns.Count; col++)
-                                {
-                                    worksheetIVA.Cell(1, col + 1).Value = tablaIVA.Columns[col].ColumnName;
-                                    worksheetIVA.Cell(1, col + 1).Style.Font.Bold = true;
-                                    worksheetIVA.Cell(1, col + 1).Style.Fill.BackgroundColor = XLColor.FromArgb(39, 174, 96);
-                                    worksheetIVA.Cell(1, col + 1).Style.Font.FontColor = XLColor.White;
-                                    worksheetIVA.Cell(1, col + 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                                }
-
-                                // Agregar datos
-                                for (int row = 0; row < tablaIVA.Rows.Count; row++)
-                                {
-                                    for (int col = 0; col < tablaIVA.Columns.Count; col++)
-                                    {
-                                        var valor = tablaIVA.Rows[row][col];
-                                        var cell = worksheetIVA.Cell(row + 2, col + 1);
-
-                                        if (valor is decimal || valor is double || valor is float)
-                                        {
-                                            cell.Value = Convert.ToDecimal(valor);
-                                            cell.Style.NumberFormat.Format = "$#,##0.00";
-                                        }
-                                        else
-                                        {
-                                            cell.Value = valor?.ToString() ?? "";
-                                        }
-                                    }
-                                }
-
-                                // Ajustar ancho de columnas
-                                worksheetIVA.Columns().AdjustToContents();
-                            }
-
-                            // Hoja 3: Detalle Completo de Pedimentos (todos los registros RAW)
-                            var worksheetDetalle = workbook.Worksheets.Add("Detalle Completo");
-
-                            // Encabezados de detalle
-                            var detalleHeaders = new[]
-                            {
-                                "Base Datos", "Clave", "Pedimento", "Fecha Pago", "IGI Pagado", "IGI Calculado", "Diferencia IGI",
-                                "IVA Pagado", "Forma Pago IGI", "Forma Pago IVA", "Estatus Glosa", "Estatus Origen"
-                            };
-
-                            for (int col = 0; col < detalleHeaders.Length; col++)
-                            {
-                                worksheetDetalle.Cell(1, col + 1).Value = detalleHeaders[col];
-                                worksheetDetalle.Cell(1, col + 1).Style.Font.Bold = true;
-                                worksheetDetalle.Cell(1, col + 1).Style.Fill.BackgroundColor = XLColor.FromArgb(41, 128, 185);
-                                worksheetDetalle.Cell(1, col + 1).Style.Font.FontColor = XLColor.White;
-                                worksheetDetalle.Cell(1, col + 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                            }
-
-                            // Rellenar datos desde reporteActual
-                            int fila = 2;
-                            foreach (var r in reporteActual)
-                            {
-                                worksheetDetalle.Cell(fila, 1).Value = r.BaseDatos ?? string.Empty;
-                                worksheetDetalle.Cell(fila, 2).Value = r.Clave ?? string.Empty;
-                                worksheetDetalle.Cell(fila, 3).Value = r.Pedimento ?? string.Empty;
-                                worksheetDetalle.Cell(fila, 4).Value = r.FechaPago.HasValue ? r.FechaPago.Value.ToString("dd/MM/yyyy") : string.Empty;
-
-                                worksheetDetalle.Cell(fila, 5).Value = r.IGI_Pagado;
-                                worksheetDetalle.Cell(fila, 5).Style.NumberFormat.Format = "$#,##0.00";
-
-                                worksheetDetalle.Cell(fila, 6).Value = r.IGI_Calculado;
-                                worksheetDetalle.Cell(fila, 6).Style.NumberFormat.Format = "$#,##0.00";
-
-                                // Usar la propiedad DiferenciaIGI para reflejar regla de forma de pago
-                                worksheetDetalle.Cell(fila, 7).Value = r.DiferenciaIGI;
-                                worksheetDetalle.Cell(fila, 7).Style.NumberFormat.Format = "$#,##0.00";
-
-                                worksheetDetalle.Cell(fila, 8).Value = r.IVA_Pagado;
-                                worksheetDetalle.Cell(fila, 8).Style.NumberFormat.Format = "$#,##0.00";
-
-                                worksheetDetalle.Cell(fila, 9).Value = r.FormaPago_IGI ?? string.Empty;
-                                worksheetDetalle.Cell(fila, 10).Value = r.FormaPago_IVA ?? string.Empty;
-                                worksheetDetalle.Cell(fila, 11).Value = r.EstatusGlosa ?? string.Empty;
-                                worksheetDetalle.Cell(fila, 12).Value = r.EstatusOrigen ?? string.Empty;
-
-                                fila++;
-                            }
-
-                            // Ajustar ancho de columnas
-                            worksheetDetalle.Columns().AdjustToContents();
-
-                            // Guardar archivo
-                            workbook.SaveAs(saveDialog.FileName);
-                        }
+                        ExportarExcelReporte(exportData, saveDialog.FileName);
 
                         lblProgreso.Text = "Archivo Excel generado exitosamente";
 
@@ -2626,6 +2477,108 @@ namespace Retorno360Tacna.FORMS
             }
         }
 
+        private static void ExportarExcelReporte(ExcelReporteExportData exportData, string filePath)
+        {
+            using var workbook = new XLWorkbook();
+
+            EscribirTablaEnHoja(
+                workbook,
+                exportData.NombreHojaIGI,
+                exportData.TablaIGI,
+                XLColor.FromArgb(exportData.ColorHeaderIGI.R, exportData.ColorHeaderIGI.G, exportData.ColorHeaderIGI.B));
+
+            EscribirTablaEnHoja(
+                workbook,
+                exportData.NombreHojaIVA,
+                exportData.TablaIVA,
+                XLColor.FromArgb(exportData.ColorHeaderIVA.R, exportData.ColorHeaderIVA.G, exportData.ColorHeaderIVA.B));
+
+            EscribirDetalleEnHoja(workbook, exportData);
+
+            workbook.SaveAs(filePath);
+        }
+
+        private static void EscribirTablaEnHoja(XLWorkbook workbook, string nombreHoja, System.Data.DataTable? tabla, XLColor headerColor)
+        {
+            var worksheet = workbook.Worksheets.Add(nombreHoja);
+
+            if (tabla == null || tabla.Rows.Count == 0)
+                return;
+
+            for (int col = 0; col < tabla.Columns.Count; col++)
+            {
+                worksheet.Cell(1, col + 1).Value = tabla.Columns[col].ColumnName;
+                worksheet.Cell(1, col + 1).Style.Font.Bold = true;
+                worksheet.Cell(1, col + 1).Style.Fill.BackgroundColor = headerColor;
+                worksheet.Cell(1, col + 1).Style.Font.FontColor = XLColor.White;
+                worksheet.Cell(1, col + 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            }
+
+            for (int row = 0; row < tabla.Rows.Count; row++)
+            {
+                for (int col = 0; col < tabla.Columns.Count; col++)
+                {
+                    var valor = tabla.Rows[row][col];
+                    var cell = worksheet.Cell(row + 2, col + 1);
+
+                    if (valor is decimal || valor is double || valor is float)
+                    {
+                        cell.Value = Convert.ToDecimal(valor);
+                        cell.Style.NumberFormat.Format = "$#,##0.00";
+                    }
+                    else
+                    {
+                        cell.Value = valor?.ToString() ?? string.Empty;
+                    }
+                }
+            }
+
+            worksheet.Columns().AdjustToContents();
+        }
+
+        private static void EscribirDetalleEnHoja(XLWorkbook workbook, ExcelReporteExportData exportData)
+        {
+            var worksheetDetalle = workbook.Worksheets.Add(exportData.NombreHojaDetalle);
+
+            for (int col = 0; col < exportData.EncabezadosDetalle.Count; col++)
+            {
+                worksheetDetalle.Cell(1, col + 1).Value = exportData.EncabezadosDetalle[col];
+                worksheetDetalle.Cell(1, col + 1).Style.Font.Bold = true;
+                worksheetDetalle.Cell(1, col + 1).Style.Fill.BackgroundColor = XLColor.FromArgb(exportData.ColorHeaderDetalle.R, exportData.ColorHeaderDetalle.G, exportData.ColorHeaderDetalle.B);
+                worksheetDetalle.Cell(1, col + 1).Style.Font.FontColor = XLColor.White;
+                worksheetDetalle.Cell(1, col + 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            }
+
+            int fila = 2;
+            foreach (var datosFila in exportData.FilasDetalle)
+            {
+                for (int col = 0; col < datosFila.Length; col++)
+                {
+                    var cell = worksheetDetalle.Cell(fila, col + 1);
+                    var valor = datosFila[col];
+
+                    if (valor is decimal || valor is double || valor is float)
+                    {
+                        cell.Value = Convert.ToDecimal(valor);
+                        cell.Style.NumberFormat.Format = "$#,##0.00";
+                    }
+                    else
+                    {
+                        cell.Value = valor?.ToString() ?? string.Empty;
+                    }
+                }
+
+                fila++;
+            }
+
+            worksheetDetalle.Columns().AdjustToContents();
+        }
         #endregion
+
+        private void panelGraficaIVA_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
     }
 }

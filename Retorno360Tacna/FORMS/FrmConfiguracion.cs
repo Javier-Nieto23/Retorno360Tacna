@@ -68,6 +68,15 @@ namespace Retorno360Tacna.FORMS
             panelEditarUsuario.Visible = false;
         }
 
+        private bool TienePermisoGestionUsuarios()
+        {
+            string? rol = usuarioActual?.NombreRol;
+            return string.Equals(rol, "Admin", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(rol, "Dev", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(rol, "Desarrollador", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(rol, "Developer", StringComparison.OrdinalIgnoreCase);
+        }
+
         private void ConfigurarAccesoAdmin()
         {
             // Debug: Verificar datos del usuario
@@ -77,9 +86,9 @@ namespace Retorno360Tacna.FORMS
                 return;
             }
 
-            bool esAdmin = usuarioActual.NombreRol?.Equals("Admin", StringComparison.OrdinalIgnoreCase) == true;
+            bool tienePermiso = TienePermisoGestionUsuarios();
 
-            if (esAdmin)
+            if (tienePermiso)
             {
                 groupBoxUsuarios.Visible = true;
                 panelListaUsuarios.Visible = true;
@@ -225,10 +234,10 @@ namespace Retorno360Tacna.FORMS
 
         private void btnAgregarUsuario_Click(object sender, EventArgs e)
         {
-            if (usuarioActual == null || !usuarioActual.NombreRol?.Equals("Admin", StringComparison.OrdinalIgnoreCase) == true)
+            if (usuarioActual == null || !TienePermisoGestionUsuarios())
             {
                 MessageBox.Show(
-                    "No tienes permisos para agregar usuarios.\nSolo los administradores pueden realizar esta acción.",
+                    "No tienes permisos para agregar usuarios.\nSolo Admin y Dev pueden realizar esta acción.",
                     "Acceso Denegado",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -304,6 +313,12 @@ namespace Retorno360Tacna.FORMS
 
         private void btnGuardarUsuario_Click(object sender, EventArgs e)
         {
+            if (usuarioActual == null || !TienePermisoGestionUsuarios())
+            {
+                MessageBox.Show("No tienes permisos para crear usuarios.", "Acceso Denegado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 // Validar campos
@@ -541,6 +556,12 @@ namespace Retorno360Tacna.FORMS
 
         private void EliminarUsuario(int idUsuario)
         {
+            if (usuarioActual == null || !TienePermisoGestionUsuarios())
+            {
+                MessageBox.Show("No tienes permisos para eliminar usuarios.", "Acceso Denegado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 // Obtener información del usuario para mostrarlo en el mensaje
@@ -811,6 +832,12 @@ namespace Retorno360Tacna.FORMS
 
         private void btnGuardarEdicion_Click(object sender, EventArgs e)
         {
+            if (usuarioActual == null || !TienePermisoGestionUsuarios())
+            {
+                MessageBox.Show("No tienes permisos para editar usuarios.", "Acceso Denegado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 // Validar campos

@@ -35,6 +35,78 @@ namespace Retorno360Tacna.SERVICES
             return baseDatosCliente;
         }
 
+        public List<RazonSocial> ObtenerRazonesSocialesBms()
+        {
+            var razones = new List<RazonSocial>();
+
+            var conexion = new Conexion(
+                conexionPrincipal.Servidor ?? string.Empty,
+                conexionPrincipal.UsuarioSQL ?? string.Empty,
+                conexionPrincipal.PasswordSQL ?? string.Empty,
+                "RetornoMaster");
+
+            const string sql = @"
+                SELECT IdRazon, NOMBRE_RAZON
+                FROM RAZONXTABLA_BMS
+                WHERE NOMBRE_RAZON IS NOT NULL
+                  AND DB LIKE 'BMS[_]%'
+                GROUP BY IdRazon, NOMBRE_RAZON
+                ORDER BY NOMBRE_RAZON";
+
+            using var cn = conexion.ObtenerConexion();
+            using var cmd = new SqlCommand(sql, cn);
+            cn.Open();
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                razones.Add(new RazonSocial
+                {
+                    IdRazon = reader["IdRazon"] == DBNull.Value ? 0 : Convert.ToInt32(reader["IdRazon"]),
+                    NombreRazon = reader["NOMBRE_RAZON"]?.ToString() ?? string.Empty,
+                    BaseDatosOrigen = string.Empty
+                });
+            }
+
+            return razones;
+        }
+
+        public List<string> ObtenerBasesDatosRazonBms(int idRazon)
+        {
+            var bases = new List<string>();
+
+            var conexion = new Conexion(
+                conexionPrincipal.Servidor ?? string.Empty,
+                conexionPrincipal.UsuarioSQL ?? string.Empty,
+                conexionPrincipal.PasswordSQL ?? string.Empty,
+                "RetornoMaster");
+
+            const string sql = @"
+                SELECT DISTINCT NOMBRE_TABLA
+                FROM NOM_TABLARAZON
+                WHERE IdRazon = @IdRazon
+                  AND NOMBRE_TABLA IS NOT NULL
+                  AND NOMBRE_TABLA LIKE 'BMS[_]%'
+                ORDER BY NOMBRE_TABLA";
+
+            using var cn = conexion.ObtenerConexion();
+            using var cmd = new SqlCommand(sql, cn);
+            cmd.Parameters.AddWithValue("@IdRazon", idRazon);
+            cn.Open();
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                string? db = reader["NOMBRE_TABLA"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(db))
+                {
+                    bases.Add(db.Trim());
+                }
+            }
+
+            return bases;
+        }
+
         public List<MateriaPrimaBOM> ObtenerMateriaPrimaBOM(string nombreBaseDatos, string tipoClave, DateTime fechaInicio, DateTime fechaFin)
         {
             var materiaPrima = new List<MateriaPrimaBOM>();

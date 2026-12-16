@@ -299,7 +299,10 @@ END";
         /// <summary>
         /// Ejecuta el query de inventario por cada empresa indicada y devuelve una tabla con resultados por empresa.
         /// </summary>
-        public async Task<List<InventarioPorEmpresaResult>> ConsultarInventariosPorEmpresasAsync(List<(int IdRazon, int IdEmpresa, string NombreEmpresa)> empresas, CancellationToken cancellation = default)
+        public async Task<List<InventarioPorEmpresaResult>> ConsultarInventariosPorEmpresasAsync(
+            List<(int IdRazon, int IdEmpresa, string NombreEmpresa)> empresas,
+            bool usarQueryBms,
+            CancellationToken cancellation = default)
         {
             var resultados = new List<InventarioPorEmpresaResult>();
 
@@ -313,11 +316,36 @@ END";
             {
                 var tasks = new List<Task<InventarioPorEmpresaResult>>();
 
-                // SQL usado en FrmCatalogoPartes para inventario por empresa
-                string sql = @"select  cp.Par_Consecutivo, cp.Par_NoParte, cp.Par_DescripcionIng, cp.Par_DescripcionEsp, fa.Fra_FraccionMex, cp.Med_Clave, cpc.Pac_Costo, cpc.Pac_FechaFin, cp.Par_PesoUnit, cp.Par_UMPeso, cp.Tim_Clave, cp.Pai_Origen, cpc.Tco_Clave, cp.Par_Activo
-                                                from Ca_Parte cp
-                                                inner join Ca_ParteCosto cpc on cp.Par_Consecutivo = cpc.Par_Consecutivo
-                                                inner join vFracciones fa on fa.Par_Consecutivo = cp.Par_Consecutivo";
+                // SQL por defecto (no BMS)
+                string sqlNoBms = @"select  cp.Par_Consecutivo, cp.Par_NoParte, cp.Par_DescripcionIng, cp.Par_DescripcionEsp, fa.Fra_FraccionMex, cp.Med_Clave, cpc.Pac_Costo, cpc.Pac_FechaFin, cp.Par_PesoUnit, cp.Par_UMPeso, cp.Tim_Clave, cp.Pai_Origen, cpc.Tco_Clave, cp.Par_Activo
+                                            from Ca_Parte cp
+                                            inner join Ca_ParteCosto cpc on cp.Par_Consecutivo = cpc.Par_Consecutivo
+                                            inner join vFracciones fa on fa.Par_Consecutivo = cp.Par_Consecutivo";
+
+                // SQL BMS
+                string sqlBms = @"SELECT
+    p.pt_id                                      AS Par_Consecutivo,
+    p.pt_noparte                                 AS Par_NoParte,
+    p.pt_descripcioning                          AS Par_DescripcionIng,
+    p.pt_descripcionesp                          AS Par_DescripcionEsp,
+    p.pt_fmcodigo_fracaranmx                     AS Fra_FraccionMex,
+    UM.um_descripcion                            AS Med_Clave,
+    c.ptc_costoUnit                              AS Pac_Costo,
+    c.ptc_fecha                                  AS Pac_FechaFin,
+    p.pt_pesoNeto                                AS Par_PesoUnit,
+    NULL                                         AS Par_UMPeso,
+    p.pt_id_tm                                   AS Tim_Clave,
+    pa.pa_iso3                                   AS Pai_Origen,
+    NULL                                         AS Tco_Clave,
+    CASE WHEN p.pt_inactivo = 0 THEN 1 ELSE 0 END AS Par_Activo
+FROM dbo.productos_terminados AS p
+INNER JOIN dbo.Productos_terminados_costos AS c
+        ON c.ptc_id = p.pt_id
+INNER JOIN dbo.paises AS pa
+        ON p.pt_id_paisorigen = pa.pa_id
+INNER JOIN dbo.umc AS UM
+        ON p.pt_ume = UM.um_id;",
+                    sql = usarQueryBms ? sqlBms : sqlNoBms;
 
                 foreach (var e in empresas)
                 {
@@ -403,6 +431,14 @@ END";
             }
 
             return resultados;
+        }
+
+        // Compatibilidad hacia atrás
+        public Task<List<InventarioPorEmpresaResult>> ConsultarInventariosPorEmpresasAsync(
+            List<(int IdRazon, int IdEmpresa, string NombreEmpresa)> empresas,
+            CancellationToken cancellation = default)
+        {
+            return ConsultarInventariosPorEmpresasAsync(empresas, false, cancellation);
         }
     }
 }

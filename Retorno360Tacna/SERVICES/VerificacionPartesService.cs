@@ -40,14 +40,13 @@ namespace Retorno360Tacna.SERVICES
                 SELECT c.Servidor, n.NOMBRE_TABLA AS BaseDatos, c.UsuarioSQL, c.PasswordSQL, c.Activo
                 FROM NOM_TABLARAZON n
                 INNER JOIN Conexiones c ON n.IdConexion = c.IdConexion
-                WHERE n.IdTabla = @IdEmpresa AND n.IdRazon = @IdRazon";
+                WHERE n.IdTabla = @IdEmpresa";
 
             using (SqlConnection conn = new SqlConnection(cnxBase.GetConnectionString()))
             {
                 conn.Open();
                 using SqlCommand cmd = new SqlCommand(querySql, conn);
                 cmd.Parameters.AddWithValue("@IdEmpresa", idEmpresa);
-                cmd.Parameters.AddWithValue("@IdRazon", idRazon);
 
                 using var reader = cmd.ExecuteReader();
                 if (reader.Read())
@@ -61,12 +60,17 @@ namespace Retorno360Tacna.SERVICES
                         string usuario = reader["UsuarioSQL"]?.ToString() ?? string.Empty;
                         string password = reader["PasswordSQL"]?.ToString() ?? string.Empty;
 
+                        if (string.IsNullOrWhiteSpace(usuario))
+                            throw new Exception($"La conexión del cliente IdTabla={idEmpresa} no tiene UsuarioSQL en Conexiones.");
+
                         return $"Server={servidor};Database={baseDatos};User Id={usuario};Password={password};TrustServerCertificate=True;";
                     }
+
+                    throw new Exception($"La conexión del cliente IdTabla={idEmpresa} está inactiva o sin servidor en Conexiones.");
                 }
             }
 
-            return cnxBase.GetConnectionString();
+            throw new Exception($"No se encontró configuración de conexión para el cliente IdTabla={idEmpresa} en NOM_TABLARAZON/Conexiones.");
         }
 
         private async Task<string> ObtenerCadenaConexionAsync(int idRazon, int idEmpresa)
@@ -76,14 +80,13 @@ namespace Retorno360Tacna.SERVICES
                 SELECT c.Servidor, n.NOMBRE_TABLA AS BaseDatos, c.UsuarioSQL, c.PasswordSQL, c.Activo
                 FROM NOM_TABLARAZON n
                 INNER JOIN Conexiones c ON n.IdConexion = c.IdConexion
-                WHERE n.IdTabla = @IdEmpresa AND n.IdRazon = @IdRazon";
+                WHERE n.IdTabla = @IdEmpresa";
 
             using (SqlConnection conn = new SqlConnection(cnxBase.GetConnectionString()))
             {
                 await conn.OpenAsync();
                 using SqlCommand cmd = new SqlCommand(querySql, conn);
                 cmd.Parameters.AddWithValue("@IdEmpresa", idEmpresa);
-                cmd.Parameters.AddWithValue("@IdRazon", idRazon);
 
                 using var reader = await cmd.ExecuteReaderAsync();
                 if (await reader.ReadAsync())
@@ -97,12 +100,17 @@ namespace Retorno360Tacna.SERVICES
                         string usuario = reader["UsuarioSQL"]?.ToString() ?? string.Empty;
                         string password = reader["PasswordSQL"]?.ToString() ?? string.Empty;
 
+                        if (string.IsNullOrWhiteSpace(usuario))
+                            throw new Exception($"La conexión del cliente IdTabla={idEmpresa} no tiene UsuarioSQL en Conexiones.");
+
                         return $"Server={servidor};Database={baseDatos};User Id={usuario};Password={password};TrustServerCertificate=True;";
                     }
+
+                    throw new Exception($"La conexión del cliente IdTabla={idEmpresa} está inactiva o sin servidor en Conexiones.");
                 }
             }
 
-            return cnxBase.GetConnectionString();
+            throw new Exception($"No se encontró configuración de conexión para el cliente IdTabla={idEmpresa} en NOM_TABLARAZON/Conexiones.");
         }
 
         // Método público que reutiliza la lógica interna para obtener la cadena de conexión

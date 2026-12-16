@@ -71,7 +71,6 @@ namespace Retorno360Tacna.SERVICES
                                 // Leer ConnExterna
                                 string? connExterna = reader.IsDBNull(0) ? null : reader.GetString(0);
                                 conexionExterna.TieneConexionExterna = connExterna?.Trim().Equals("S", StringComparison.OrdinalIgnoreCase) == true;
-
                                 // Leer IdConexion
                                 if (!reader.IsDBNull(1))
                                 {
@@ -557,6 +556,7 @@ namespace Retorno360Tacna.SERVICES
                 foreach (string baseDatos in basesDatos)
                 {
                     try
+
                     {
                         var resultadoParcial = CalcularPorBaseDatos(
                             baseDatos,
@@ -903,7 +903,7 @@ namespace Retorno360Tacna.SERVICES
 
                 List<PedimentoComparacion> pedimentos = new List<PedimentoComparacion>();
 
-                // ✅ IMPORTANTE: Usar la conexión ya resuelta para la base seleccionada
+                //  IMPORTANTE: Usar la conexión ya resuelta para la base seleccionada
                 using (SqlConnection cn = ObtenerConexionParaBaseDatos(baseDatosSeleccionada, conexionBaseSeleccionada))
                 using (SqlCommand cmd = new SqlCommand(sql, cn))
                 {

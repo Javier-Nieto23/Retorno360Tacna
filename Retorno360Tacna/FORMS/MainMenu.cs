@@ -156,7 +156,7 @@ namespace Retorno360Tacna.FORMS
             {
                 if (btnReporteAd != null)
                 {
-                   
+
                     btnReporteAd.Click -= btnReporteAd_Click_Handler;
                     btnReporteAd.Click += btnReporteAd_Click_Handler;
                 }
@@ -650,7 +650,7 @@ namespace Retorno360Tacna.FORMS
                 ErrorMessageHelper.ShowError("No hay información de conexión disponible.",
                     "Error", contexto: "Apertura de Revisión PL sin conexión disponible");
             }
-          
+
         }
 
         private void btnToggleSidebar_Click(object sender, EventArgs e)
@@ -713,6 +713,20 @@ namespace Retorno360Tacna.FORMS
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (keyData == (Keys.Control | Keys.Shift | Keys.P))
+            {
+                foreach (Control control in panelContenido.Controls)
+                {
+                    if (control is DiagramasOperacion frmInicio && !frmInicio.IsDisposed)
+                    {
+                        frmInicio.ToggleDebugButton();
+                        return true;
+                    }
+                }
+
+                return true;
+            }
+
             if (navegacionLateralBloqueada && keyData == Keys.Escape)
             {
                 return true;
@@ -809,6 +823,29 @@ namespace Retorno360Tacna.FORMS
             {
                 ErrorMessageHelper.ShowError("No hay conexión activa. Por favor, inicie sesión nuevamente.",
                     "Error", contexto: "Apertura de Reportes de Inventario sin conexión activa");
+            }
+        }
+
+        private void btnSubMenuPedimentosFacturas_Click(object sender, EventArgs e)
+        {
+            ActivarBoton(btnSubMenuPedimentosFacturas);
+            lblTitulo.Text = "Pedimentos y Facturas";
+            LimpiarPanel();
+
+            if (!sidebarColapsado)
+            {
+                btnToggleSidebar_Click(sender, e);
+            }
+
+            if (conexionActual != null)
+            {
+                var frm = new FrmPedimentosFacturasInventario(conexionActual, usuarioActual);
+                MostrarFormularioEnPanel(frm, limpiarPanelPrimero: false);
+            }
+            else
+            {
+                ErrorMessageHelper.ShowError("No hay conexión activa. Por favor, inicie sesión nuevamente.",
+                    "Error", contexto: "Apertura de Pedimentos y Facturas sin conexión activa");
             }
         }
 
@@ -992,5 +1029,20 @@ namespace Retorno360Tacna.FORMS
         {
 
         }
-    }
+
+        private void BtnReport_Click(object sender, EventArgs e)
+        {
+
+            try
+            {
+                var frm = new FrmBugReportes(conexionActual, usuarioActual);
+                MostrarFormularioEnPanel(frm);
+            }
+            catch (Exception ex)
+            {
+                ErrorMessageHelper.ShowError($"No fue posible abrir el módulo de reportes de bugs: {ex.Message}", "Error", ex, "button1_Click");
+            }
+
+        }
+}
 }

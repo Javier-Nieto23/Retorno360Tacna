@@ -150,9 +150,9 @@ namespace Retorno360Tacna.FORMS
                 {
                     conn.Open();
                     string sql = @"SELECT MONTH(hc.FechaCalculo) AS Mes, ISNULL(SUM(hci.TotalCosto),0) AS TotalMes
-                                   FROM Historial_CalculoCostos hc
-                                   JOIN Historial_CalculoInventario hci ON hc.IdCalculo = hci.IdCalculo
-                                   WHERE YEAR(hc.FechaCalculo)=@Anio";
+                                           FROM Historial_CalculoCostos hc
+                                           JOIN Historial_CalculoInventario hci ON hc.IdCalculo = hci.IdCalculo
+                                           WHERE YEAR(hc.FechaCalculo)=@Anio";
                     if (idEmpresa > 0) sql += " AND hc.IdEmpresa = @IdEmpresa";
                     if (idRazon > 0) sql += " AND hc.IdRazonSocial = @IdRazon";
                     sql += " GROUP BY MONTH(hc.FechaCalculo)";
@@ -211,9 +211,9 @@ namespace Retorno360Tacna.FORMS
                 {
                     conn.Open();
                     string sql = @"SELECT hc.IdCalculo, hci.NoParte, hci.Cantidad, hci.UM, hci.CostoUnit, hci.TotalCosto, hc.FechaCalculo
-                                   FROM Historial_CalculoCostos hc
-                                   JOIN Historial_CalculoInventario hci ON hc.IdCalculo = hci.IdCalculo
-                                   WHERE YEAR(hc.FechaCalculo)=@Anio";
+                                       FROM Historial_CalculoCostos hc
+                                       JOIN Historial_CalculoInventario hci ON hc.IdCalculo = hci.IdCalculo
+                                       WHERE YEAR(hc.FechaCalculo)=@Anio";
                     if (month >= 1 && month <= 12) sql += " AND MONTH(hc.FechaCalculo)=@Mes";
                     if (idEmpresa > 0) sql += " AND hc.IdEmpresa = @IdEmpresa";
                     if (idRazon > 0) sql += " AND hc.IdRazonSocial = @IdRazon";

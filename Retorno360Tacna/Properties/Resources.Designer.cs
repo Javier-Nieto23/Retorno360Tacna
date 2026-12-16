@@ -713,6 +713,26 @@ namespace Retorno360Tacna.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap sign_question_icon_34359__1_ {
+            get {
+                object obj = ResourceManager.GetObject("sign-question-icon_34359 (1)", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap sign_question_icon_34359__4_ {
+            get {
+                object obj = ResourceManager.GetObject("sign-question-icon_34359 (4)", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap Surveys_37105 {
             get {
                 object obj = ResourceManager.GetObject("Surveys_37105", resourceCulture);

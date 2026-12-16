@@ -124,6 +124,9 @@
   <data name="menu_icon_241377" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\menu_icon_241377.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="sign-question-icon_34359 (1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\sign-question-icon_34359 (1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="ui_interface_navigation_vertical_menu_overflow_icon_219767" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\ui_interface_navigation_vertical_menu_overflow_icon_219767.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -201,6 +204,9 @@
   </data>
   <data name="trash-can_115312" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\trash-can_115312.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="plus_40632 (1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\plus_40632 (1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="PDF_icon-icons.com_52413" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\PDF_icon-icons.com_52413.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -358,7 +364,7 @@
   <data name="ext_pdf_filetype_icon_176234" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\ext_pdf_filetype_icon_176234.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="plus_40632 (1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\plus_40632 (1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="sign-question-icon_34359 (4)" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\sign-question-icon_34359 (4).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

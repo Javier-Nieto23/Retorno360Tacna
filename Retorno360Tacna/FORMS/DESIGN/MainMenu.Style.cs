@@ -154,6 +154,7 @@ namespace Retorno360Tacna.FORMS
             yield return btnSubMenuContabilidad;
             yield return btnCatalogoPartes;
             yield return btnReportesInventario;
+            yield return btnSubMenuPedimentosFacturas;
             yield return btnToggleSidebar;
         }
 

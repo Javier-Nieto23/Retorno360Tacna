@@ -11,8 +11,7 @@ namespace Retorno360Tacna.MODELS
 
             return Math.Round((valorExportado / valorImportado) * 100, 2);
         }
-
-
     }
 }
+
 

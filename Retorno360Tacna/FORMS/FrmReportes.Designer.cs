@@ -43,11 +43,6 @@ namespace Retorno360Tacna.FORMS
             cmbRazonSocial = new ComboBox();
             lblRazonSocial = new Label();
             panelResultados = new Panel();
-            dgvReporteIVA = new DataGridView();
-            dgvReporteIGI = new DataGridView();
-            panelResumen = new Panel();
-            lblResumenInfo = new Label();
-            lblProgreso = new Label();
             panelGrafica = new Panel();
             btnSiguienteGrafica = new Button();
             btnAnteriorGrafica = new Button();
@@ -56,16 +51,23 @@ namespace Retorno360Tacna.FORMS
             btnSiguienteGraficaIVA = new Button();
             btnAnteriorGraficaIVA = new Button();
             lblTituloGraficaIVA = new Label();
+            panelContenidoIzquierdo = new Panel();
+            dgvReporteIVA = new DataGridView();
+            dgvReporteIGI = new DataGridView();
+            panelResumen = new Panel();
+            lblResumenInfo = new Label();
+            lblProgreso = new Label();
             panelCargando = new Panel();
             lblCargando = new Label();
             progressBarCargando = new ProgressBar();
             panelFiltros.SuspendLayout();
             panelResultados.SuspendLayout();
+            panelGrafica.SuspendLayout();
+            panelGraficaIVA.SuspendLayout();
+            panelContenidoIzquierdo.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvReporteIVA).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvReporteIGI).BeginInit();
             panelResumen.SuspendLayout();
-            panelGrafica.SuspendLayout();
-            panelGraficaIVA.SuspendLayout();
             panelCargando.SuspendLayout();
             SuspendLayout();
             // 
@@ -85,6 +87,7 @@ namespace Retorno360Tacna.FORMS
             panelFiltros.Controls.Add(lblCliente);
             panelFiltros.Controls.Add(cmbRazonSocial);
             panelFiltros.Controls.Add(lblRazonSocial);
+            panelFiltros.Dock = DockStyle.Top;
             panelFiltros.Location = new Point(0, 0);
             panelFiltros.Name = "panelFiltros";
             panelFiltros.Padding = new Padding(20);
@@ -119,7 +122,7 @@ namespace Retorno360Tacna.FORMS
             // 
             // btnExportarExcel
             // 
-            btnExportarExcel.BackColor = Color.FromArgb(46, 125, 50);
+            btnExportarExcel.BackColor = Color.FromArgb(44, 186, 38);
             btnExportarExcel.Cursor = Cursors.Hand;
             btnExportarExcel.Enabled = false;
             btnExportarExcel.FlatAppearance.BorderSize = 0;
@@ -159,7 +162,7 @@ namespace Retorno360Tacna.FORMS
             // 
             // btnConsultar
             // 
-            btnConsultar.BackColor = Color.FromArgb(39, 174, 96);
+            btnConsultar.BackColor = Color.FromArgb(41, 194, 255);
             btnConsultar.Cursor = Cursors.Hand;
             btnConsultar.FlatAppearance.BorderSize = 0;
             btnConsultar.FlatStyle = FlatStyle.Flat;
@@ -262,84 +265,15 @@ namespace Retorno360Tacna.FORMS
             // 
             // panelResultados
             // 
-            panelResultados.Controls.Add(dgvReporteIVA);
-            panelResultados.Controls.Add(dgvReporteIGI);
-            panelResultados.Controls.Add(panelResumen);
             panelResultados.Controls.Add(panelGrafica);
             panelResultados.Controls.Add(panelGraficaIVA);
+            panelResultados.Controls.Add(panelContenidoIzquierdo);
+            panelResultados.Dock = DockStyle.Fill;
             panelResultados.Location = new Point(0, 131);
             panelResultados.Name = "panelResultados";
             panelResultados.Padding = new Padding(20);
-            panelResultados.Size = new Size(1200, 519);
+            panelResultados.Size = new Size(1200, 919);
             panelResultados.TabIndex = 2;
-            // 
-            // dgvReporteIVA
-            // 
-            dgvReporteIVA.AllowUserToAddRows = false;
-            dgvReporteIVA.AllowUserToDeleteRows = false;
-            dgvReporteIVA.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgvReporteIVA.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvReporteIVA.BackgroundColor = Color.White;
-            dgvReporteIVA.BorderStyle = BorderStyle.None;
-            dgvReporteIVA.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvReporteIVA.Location = new Point(20, 165);
-            dgvReporteIVA.Name = "dgvReporteIVA";
-            dgvReporteIVA.ReadOnly = true;
-            dgvReporteIVA.RowHeadersWidth = 51;
-            dgvReporteIVA.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvReporteIVA.Size = new Size(517, 177);
-            dgvReporteIVA.TabIndex = 1;
-            // 
-            // dgvReporteIGI
-            // 
-            dgvReporteIGI.AllowUserToAddRows = false;
-            dgvReporteIGI.AllowUserToDeleteRows = false;
-            dgvReporteIGI.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            dgvReporteIGI.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvReporteIGI.BackgroundColor = Color.White;
-            dgvReporteIGI.BorderStyle = BorderStyle.None;
-            dgvReporteIGI.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvReporteIGI.Location = new Point(20, 6);
-            dgvReporteIGI.Name = "dgvReporteIGI";
-            dgvReporteIGI.ReadOnly = true;
-            dgvReporteIGI.RowHeadersWidth = 51;
-            dgvReporteIGI.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvReporteIGI.Size = new Size(517, 153);
-            dgvReporteIGI.TabIndex = 0;
-            // 
-            // panelResumen
-            // 
-            panelResumen.BackColor = Color.FromArgb(236, 240, 241);
-            panelResumen.Controls.Add(lblResumenInfo);
-            panelResumen.Controls.Add(lblProgreso);
-            panelResumen.Dock = DockStyle.Bottom;
-            panelResumen.Location = new Point(20, 348);
-            panelResumen.Name = "panelResumen";
-            panelResumen.Padding = new Padding(10);
-            panelResumen.Size = new Size(1160, 151);
-            panelResumen.TabIndex = 1;
-            // 
-            // lblResumenInfo
-            // 
-            lblResumenInfo.Dock = DockStyle.Fill;
-            lblResumenInfo.Font = new Font("Consolas", 9F, FontStyle.Bold);
-            lblResumenInfo.ForeColor = Color.FromArgb(52, 73, 94);
-            lblResumenInfo.Location = new Point(10, 10);
-            lblResumenInfo.Name = "lblResumenInfo";
-            lblResumenInfo.Size = new Size(1140, 111);
-            lblResumenInfo.TabIndex = 0;
-            lblResumenInfo.Text = "Seleccione los filtros y presione Consultar";
-            // 
-            // lblProgreso
-            // 
-            lblProgreso.Dock = DockStyle.Bottom;
-            lblProgreso.Font = new Font("Segoe UI", 9F);
-            lblProgreso.ForeColor = Color.FromArgb(127, 140, 141);
-            lblProgreso.Location = new Point(10, 121);
-            lblProgreso.Name = "lblProgreso";
-            lblProgreso.Size = new Size(1140, 20);
-            lblProgreso.TabIndex = 1;
-            lblProgreso.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelGrafica
             // 
@@ -349,10 +283,10 @@ namespace Retorno360Tacna.FORMS
             panelGrafica.Controls.Add(btnSiguienteGrafica);
             panelGrafica.Controls.Add(btnAnteriorGrafica);
             panelGrafica.Controls.Add(lblTituloGrafica);
-            panelGrafica.Location = new Point(543, 6);
+            panelGrafica.Location = new Point(914, 23);
             panelGrafica.Name = "panelGrafica";
             panelGrafica.Padding = new Padding(10);
-            panelGrafica.Size = new Size(637, 336);
+            panelGrafica.Size = new Size(460, 566);
             panelGrafica.TabIndex = 2;
             // 
             // btnSiguienteGrafica
@@ -364,7 +298,7 @@ namespace Retorno360Tacna.FORMS
             btnSiguienteGrafica.FlatStyle = FlatStyle.Flat;
             btnSiguienteGrafica.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             btnSiguienteGrafica.ForeColor = Color.White;
-            btnSiguienteGrafica.Location = new Point(595, 10);
+            btnSiguienteGrafica.Location = new Point(418, 10);
             btnSiguienteGrafica.Name = "btnSiguienteGrafica";
             btnSiguienteGrafica.Size = new Size(30, 30);
             btnSiguienteGrafica.TabIndex = 2;
@@ -396,24 +330,25 @@ namespace Retorno360Tacna.FORMS
             lblTituloGrafica.Location = new Point(10, 10);
             lblTituloGrafica.Name = "lblTituloGrafica";
             lblTituloGrafica.Padding = new Padding(40, 0, 40, 0);
-            lblTituloGrafica.Size = new Size(615, 30);
+            lblTituloGrafica.Size = new Size(438, 30);
             lblTituloGrafica.TabIndex = 0;
             lblTituloGrafica.Text = "IGI por Mes y Forma de Pago (1/2)";
             lblTituloGrafica.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // panelGraficaIVA
             // 
-            panelGraficaIVA.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             panelGraficaIVA.BackColor = Color.White;
+            panelGraficaIVA.BorderStyle = BorderStyle.FixedSingle;
             panelGraficaIVA.Controls.Add(btnSiguienteGraficaIVA);
             panelGraficaIVA.Controls.Add(btnAnteriorGraficaIVA);
             panelGraficaIVA.Controls.Add(lblTituloGraficaIVA);
-            panelGraficaIVA.Location = new Point(543, 6);
+            panelGraficaIVA.Location = new Point(914, 23);
             panelGraficaIVA.Name = "panelGraficaIVA";
             panelGraficaIVA.Padding = new Padding(10);
-            panelGraficaIVA.Size = new Size(637, 336);
+            panelGraficaIVA.Size = new Size(460, 566);
             panelGraficaIVA.TabIndex = 3;
             panelGraficaIVA.Visible = false;
+            panelGraficaIVA.Paint += panelGraficaIVA_Paint;
             // 
             // btnSiguienteGraficaIVA
             // 
@@ -424,7 +359,7 @@ namespace Retorno360Tacna.FORMS
             btnSiguienteGraficaIVA.FlatStyle = FlatStyle.Flat;
             btnSiguienteGraficaIVA.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             btnSiguienteGraficaIVA.ForeColor = Color.White;
-            btnSiguienteGraficaIVA.Location = new Point(597, 10);
+            btnSiguienteGraficaIVA.Location = new Point(418, 10);
             btnSiguienteGraficaIVA.Name = "btnSiguienteGraficaIVA";
             btnSiguienteGraficaIVA.Size = new Size(30, 30);
             btnSiguienteGraficaIVA.TabIndex = 2;
@@ -456,10 +391,90 @@ namespace Retorno360Tacna.FORMS
             lblTituloGraficaIVA.Location = new Point(10, 10);
             lblTituloGraficaIVA.Name = "lblTituloGraficaIVA";
             lblTituloGraficaIVA.Padding = new Padding(40, 0, 40, 0);
-            lblTituloGraficaIVA.Size = new Size(617, 30);
+            lblTituloGraficaIVA.Size = new Size(438, 30);
             lblTituloGraficaIVA.TabIndex = 0;
             lblTituloGraficaIVA.Text = "IVA por Mes y Forma de Pago (2/2)";
             lblTituloGraficaIVA.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // panelContenidoIzquierdo
+            // 
+            panelContenidoIzquierdo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panelContenidoIzquierdo.BackColor = Color.Transparent;
+            panelContenidoIzquierdo.Controls.Add(dgvReporteIVA);
+            panelContenidoIzquierdo.Controls.Add(dgvReporteIGI);
+            panelContenidoIzquierdo.Controls.Add(panelResumen);
+            panelContenidoIzquierdo.Location = new Point(20, 20);
+            panelContenidoIzquierdo.Name = "panelContenidoIzquierdo";
+            panelContenidoIzquierdo.Padding = new Padding(0, 0, 20, 0);
+            panelContenidoIzquierdo.Size = new Size(888, 651);
+            panelContenidoIzquierdo.TabIndex = 4;
+            // 
+            // dgvReporteIVA
+            // 
+            dgvReporteIVA.AllowUserToAddRows = false;
+            dgvReporteIVA.AllowUserToDeleteRows = false;
+            dgvReporteIVA.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            dgvReporteIVA.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvReporteIVA.BackgroundColor = Color.White;
+            dgvReporteIVA.BorderStyle = BorderStyle.None;
+            dgvReporteIVA.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvReporteIVA.Location = new Point(-3, 196);
+            dgvReporteIVA.Name = "dgvReporteIVA";
+            dgvReporteIVA.ReadOnly = true;
+            dgvReporteIVA.RowHeadersWidth = 51;
+            dgvReporteIVA.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvReporteIVA.Size = new Size(871, 167);
+            dgvReporteIVA.TabIndex = 1;
+            // 
+            // dgvReporteIGI
+            // 
+            dgvReporteIGI.AllowUserToAddRows = false;
+            dgvReporteIGI.AllowUserToDeleteRows = false;
+            dgvReporteIGI.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            dgvReporteIGI.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvReporteIGI.BackgroundColor = Color.White;
+            dgvReporteIGI.BorderStyle = BorderStyle.None;
+            dgvReporteIGI.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvReporteIGI.Location = new Point(0, 3);
+            dgvReporteIGI.Name = "dgvReporteIGI";
+            dgvReporteIGI.ReadOnly = true;
+            dgvReporteIGI.RowHeadersWidth = 51;
+            dgvReporteIGI.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvReporteIGI.Size = new Size(868, 173);
+            dgvReporteIGI.TabIndex = 0;
+            // 
+            // panelResumen
+            // 
+            panelResumen.BackColor = Color.FromArgb(236, 240, 241);
+            panelResumen.Controls.Add(lblResumenInfo);
+            panelResumen.Controls.Add(lblProgreso);
+            panelResumen.Location = new Point(3, 443);
+            panelResumen.Name = "panelResumen";
+            panelResumen.Padding = new Padding(10);
+            panelResumen.Size = new Size(868, 205);
+            panelResumen.TabIndex = 1;
+            // 
+            // lblResumenInfo
+            // 
+            lblResumenInfo.Dock = DockStyle.Top;
+            lblResumenInfo.Font = new Font("Consolas", 9F, FontStyle.Bold);
+            lblResumenInfo.ForeColor = Color.FromArgb(52, 73, 94);
+            lblResumenInfo.Location = new Point(10, 10);
+            lblResumenInfo.Name = "lblResumenInfo";
+            lblResumenInfo.Size = new Size(848, 60);
+            lblResumenInfo.TabIndex = 0;
+            lblResumenInfo.Text = "Seleccione los filtros y presione Consultar";
+            // 
+            // lblProgreso
+            // 
+            lblProgreso.Dock = DockStyle.Bottom;
+            lblProgreso.Font = new Font("Segoe UI", 9F);
+            lblProgreso.ForeColor = Color.FromArgb(127, 140, 141);
+            lblProgreso.Location = new Point(10, 175);
+            lblProgreso.Name = "lblProgreso";
+            lblProgreso.Size = new Size(848, 20);
+            lblProgreso.TabIndex = 1;
+            lblProgreso.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // panelCargando
             // 
@@ -498,7 +513,7 @@ namespace Retorno360Tacna.FORMS
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(236, 240, 241);
-            ClientSize = new Size(1200, 650);
+            ClientSize = new Size(1200, 1050);
             Controls.Add(panelCargando);
             Controls.Add(panelResultados);
             Controls.Add(panelFiltros);
@@ -509,16 +524,22 @@ namespace Retorno360Tacna.FORMS
             panelFiltros.ResumeLayout(false);
             panelFiltros.PerformLayout();
             panelResultados.ResumeLayout(false);
+            panelGrafica.ResumeLayout(false);
+            panelGraficaIVA.ResumeLayout(false);
+            panelContenidoIzquierdo.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvReporteIVA).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvReporteIGI).EndInit();
             panelResumen.ResumeLayout(false);
-            panelGrafica.ResumeLayout(false);
-            panelGraficaIVA.ResumeLayout(false);
             panelCargando.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
+
+
+
+
+
         private Panel panelFiltros;
         private ComboBox cmbRazonSocial;
         private Label lblRazonSocial;
@@ -549,6 +570,7 @@ namespace Retorno360Tacna.FORMS
         private Panel panelCargando;
         private Label lblCargando;
         private ProgressBar progressBarCargando;
+        private Panel panelContenidoIzquierdo;
         private CheckBox chkUsarPerfil;
     }
 }

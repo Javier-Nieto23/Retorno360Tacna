@@ -39,6 +39,7 @@ namespace Retorno360Tacna.FORMS
             btnReporteAd = new Button();
             btnCluster = new Button();
             panelSubMenuInventarios = new Panel();
+            btnSubMenuPedimentosFacturas = new Button();
             btnReportesInventario = new Button();
             btnCatalogoPartes = new Button();
             btnInventarios = new Button();
@@ -53,6 +54,7 @@ namespace Retorno360Tacna.FORMS
             btnRetorno = new Button();
             panelContenido = new Panel();
             panelTop = new Panel();
+            BtnReport = new Button();
             lblContadorNotificaciones = new Label();
             btnNotificaciones = new Button();
             lblUsuario = new Label();
@@ -115,7 +117,7 @@ namespace Retorno360Tacna.FORMS
             panelSidebar.Dock = DockStyle.Left;
             panelSidebar.Location = new Point(0, 0);
             panelSidebar.Name = "panelSidebar";
-            panelSidebar.Size = new Size(250, 800);
+            panelSidebar.Size = new Size(250, 839);
             panelSidebar.TabIndex = 0;
             panelSidebar.Paint += panelSidebar_Paint;
             // 
@@ -140,7 +142,7 @@ namespace Retorno360Tacna.FORMS
             btnConfiguracion.ForeColor = Color.White;
             btnConfiguracion.Image = Properties.Resources.configure_icon_icons_com_52404;
             btnConfiguracion.ImageAlign = ContentAlignment.MiddleRight;
-            btnConfiguracion.Location = new Point(0, 680);
+            btnConfiguracion.Location = new Point(0, 719);
             btnConfiguracion.Name = "btnConfiguracion";
             btnConfiguracion.Padding = new Padding(20, 0, 0, 0);
             btnConfiguracion.Size = new Size(250, 60);
@@ -162,7 +164,7 @@ namespace Retorno360Tacna.FORMS
             btnCerrarSesion.ForeColor = Color.White;
             btnCerrarSesion.Image = Properties.Resources.Logout_371271;
             btnCerrarSesion.ImageAlign = ContentAlignment.MiddleRight;
-            btnCerrarSesion.Location = new Point(0, 740);
+            btnCerrarSesion.Location = new Point(0, 779);
             btnCerrarSesion.Name = "btnCerrarSesion";
             btnCerrarSesion.Padding = new Padding(20, 0, 0, 0);
             btnCerrarSesion.Size = new Size(250, 60);
@@ -180,7 +182,7 @@ namespace Retorno360Tacna.FORMS
             panelSubMenuCluster.Controls.Add(btnSubMenuCumplimiento);
             panelSubMenuCluster.Controls.Add(btnReporteAd);
             panelSubMenuCluster.Dock = DockStyle.Top;
-            panelSubMenuCluster.Location = new Point(0, 690);
+            panelSubMenuCluster.Location = new Point(0, 750);
             panelSubMenuCluster.Name = "panelSubMenuCluster";
             panelSubMenuCluster.Size = new Size(250, 120);
             panelSubMenuCluster.TabIndex = 11;
@@ -240,7 +242,7 @@ namespace Retorno360Tacna.FORMS
             btnCluster.ForeColor = Color.White;
             btnCluster.Image = Properties.Resources.Teachers_35749;
             btnCluster.ImageAlign = ContentAlignment.MiddleRight;
-            btnCluster.Location = new Point(0, 630);
+            btnCluster.Location = new Point(0, 690);
             btnCluster.Name = "btnCluster";
             btnCluster.Padding = new Padding(20, 0, 0, 0);
             btnCluster.Size = new Size(250, 60);
@@ -255,14 +257,37 @@ namespace Retorno360Tacna.FORMS
             // panelSubMenuInventarios
             // 
             panelSubMenuInventarios.BackColor = Color.FromArgb(35, 42, 50);
+            panelSubMenuInventarios.Controls.Add(btnSubMenuPedimentosFacturas);
             panelSubMenuInventarios.Controls.Add(btnReportesInventario);
             panelSubMenuInventarios.Controls.Add(btnCatalogoPartes);
             panelSubMenuInventarios.Dock = DockStyle.Top;
             panelSubMenuInventarios.Location = new Point(0, 510);
             panelSubMenuInventarios.Name = "panelSubMenuInventarios";
-            panelSubMenuInventarios.Size = new Size(250, 120);
+            panelSubMenuInventarios.Size = new Size(250, 180);
             panelSubMenuInventarios.TabIndex = 9;
             panelSubMenuInventarios.Visible = false;
+            // 
+            // btnSubMenuPedimentosFacturas
+            // 
+            btnSubMenuPedimentosFacturas.Cursor = Cursors.Hand;
+            btnSubMenuPedimentosFacturas.Dock = DockStyle.Top;
+            btnSubMenuPedimentosFacturas.FlatAppearance.BorderSize = 0;
+            btnSubMenuPedimentosFacturas.FlatStyle = FlatStyle.Flat;
+            btnSubMenuPedimentosFacturas.Font = new Font("Segoe UI", 10F);
+            btnSubMenuPedimentosFacturas.ForeColor = Color.LightGray;
+            btnSubMenuPedimentosFacturas.Image = Properties.Resources.Earning_statement_25391;
+            btnSubMenuPedimentosFacturas.ImageAlign = ContentAlignment.MiddleRight;
+            btnSubMenuPedimentosFacturas.Location = new Point(0, 120);
+            btnSubMenuPedimentosFacturas.Name = "btnSubMenuPedimentosFacturas";
+            btnSubMenuPedimentosFacturas.Padding = new Padding(35, 0, 0, 0);
+            btnSubMenuPedimentosFacturas.Size = new Size(250, 60);
+            btnSubMenuPedimentosFacturas.TabIndex = 2;
+            btnSubMenuPedimentosFacturas.Text = "Pedimentos y Facturas";
+            btnSubMenuPedimentosFacturas.TextAlign = ContentAlignment.MiddleLeft;
+            btnSubMenuPedimentosFacturas.UseVisualStyleBackColor = true;
+            btnSubMenuPedimentosFacturas.Click += btnSubMenuPedimentosFacturas_Click;
+            btnSubMenuPedimentosFacturas.MouseEnter += MenuButton_MouseEnter;
+            btnSubMenuPedimentosFacturas.MouseLeave += MenuButton_MouseLeave;
             // 
             // btnReportesInventario
             // 
@@ -524,12 +549,13 @@ namespace Retorno360Tacna.FORMS
             panelContenido.Dock = DockStyle.Fill;
             panelContenido.Location = new Point(250, 80);
             panelContenido.Name = "panelContenido";
-            panelContenido.Size = new Size(1207, 720);
+            panelContenido.Size = new Size(1223, 759);
             panelContenido.TabIndex = 1;
             // 
             // panelTop
             // 
             panelTop.BackColor = Color.FromArgb(44, 62, 80);
+            panelTop.Controls.Add(BtnReport);
             panelTop.Controls.Add(lblContadorNotificaciones);
             panelTop.Controls.Add(btnNotificaciones);
             panelTop.Controls.Add(lblUsuario);
@@ -537,8 +563,21 @@ namespace Retorno360Tacna.FORMS
             panelTop.Dock = DockStyle.Top;
             panelTop.Location = new Point(250, 0);
             panelTop.Name = "panelTop";
-            panelTop.Size = new Size(1207, 80);
+            panelTop.Size = new Size(1223, 80);
             panelTop.TabIndex = 2;
+            // 
+            // BtnReport
+            // 
+            BtnReport.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            BtnReport.FlatAppearance.BorderSize = 0;
+            BtnReport.FlatStyle = FlatStyle.Flat;
+            BtnReport.Image = Properties.Resources.sign_question_icon_34359__4_;
+            BtnReport.Location = new Point(933, 12);
+            BtnReport.Name = "BtnReport";
+            BtnReport.Size = new Size(51, 49);
+            BtnReport.TabIndex = 4;
+            BtnReport.UseVisualStyleBackColor = true;
+            BtnReport.Click += BtnReport_Click;
             // 
             // lblContadorNotificaciones
             // 
@@ -546,7 +585,7 @@ namespace Retorno360Tacna.FORMS
             lblContadorNotificaciones.BackColor = Color.FromArgb(231, 76, 60);
             lblContadorNotificaciones.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             lblContadorNotificaciones.ForeColor = Color.White;
-            lblContadorNotificaciones.Location = new Point(1022, 10);
+            lblContadorNotificaciones.Location = new Point(1038, 10);
             lblContadorNotificaciones.Name = "lblContadorNotificaciones";
             lblContadorNotificaciones.Size = new Size(22, 22);
             lblContadorNotificaciones.TabIndex = 3;
@@ -563,9 +602,9 @@ namespace Retorno360Tacna.FORMS
             btnNotificaciones.Font = new Font("Segoe UI Emoji", 18F);
             btnNotificaciones.ForeColor = Color.White;
             btnNotificaciones.Image = Properties.Resources._1490886276_19_school_bell_82497;
-            btnNotificaciones.Location = new Point(954, 12);
+            btnNotificaciones.Location = new Point(990, 12);
             btnNotificaciones.Name = "btnNotificaciones";
-            btnNotificaciones.Size = new Size(68, 52);
+            btnNotificaciones.Size = new Size(51, 52);
             btnNotificaciones.TabIndex = 2;
             btnNotificaciones.UseVisualStyleBackColor = true;
             btnNotificaciones.Click += btnNotificaciones_Click;
@@ -575,7 +614,7 @@ namespace Retorno360Tacna.FORMS
             lblUsuario.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblUsuario.Font = new Font("Segoe UI", 10F);
             lblUsuario.ForeColor = Color.White;
-            lblUsuario.Location = new Point(1045, 20);
+            lblUsuario.Location = new Point(1061, 20);
             lblUsuario.Name = "lblUsuario";
             lblUsuario.Size = new Size(150, 40);
             lblUsuario.TabIndex = 1;
@@ -708,7 +747,7 @@ namespace Retorno360Tacna.FORMS
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(1457, 800);
+            ClientSize = new Size(1473, 839);
             Controls.Add(panelNotificacionesPico);
             Controls.Add(panelNotificaciones);
             Controls.Add(panelContenido);
@@ -718,8 +757,7 @@ namespace Retorno360Tacna.FORMS
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "MainMenu";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Retorno 360 Tacna - Sistema de Gestión - Sistema Desarrollado por Javier Nieto    |  Version: 3.5.5";
-            WindowState = FormWindowState.Maximized;
+            Text = "Retorno 360 Tacna - Sistema de Gestión - Sistema Desarrollado por Javier Nieto    |  Version: 3.5.6";
             Load += MainMenu_Load;
             panelSidebar.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
@@ -773,6 +811,8 @@ namespace Retorno360Tacna.FORMS
         private Button btnCatalogoPartes;
         private Button btnReportesInventario;
         private PictureBox pictureBox1;
-        private Button btnSubMenuRevisionPL;  
+        private Button btnSubMenuRevisionPL;
+        private Button BtnReport;
+        private Button btnSubMenuPedimentosFacturas;
     }
 }

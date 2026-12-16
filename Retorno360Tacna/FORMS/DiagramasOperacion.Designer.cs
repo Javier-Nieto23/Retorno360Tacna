@@ -30,6 +30,7 @@
         {
             panelPrincipal = new Panel();
             pictureBox1 = new PictureBox();
+            button1 = new Button();
             panelPrincipal.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
@@ -37,6 +38,7 @@
             // panelPrincipal
             // 
             panelPrincipal.BackColor = Color.White;
+            panelPrincipal.Controls.Add(button1);
             panelPrincipal.Controls.Add(pictureBox1);
             panelPrincipal.Dock = DockStyle.Fill;
             panelPrincipal.Location = new Point(0, 0);
@@ -47,15 +49,24 @@
             // pictureBox1
             // 
             pictureBox1.BackColor = Color.Transparent;
-            pictureBox1.Dock = DockStyle.Fill;
             pictureBox1.Image = Properties.Resources.Gemini_Generated_Image_ag1yvyag1yvyag1y;
-            pictureBox1.Location = new Point(0, 0);
+            pictureBox1.Location = new Point(-3, 0);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(1207, 720);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 4;
             pictureBox1.TabStop = false;
             pictureBox1.Click += pictureBox1_Click;
+            // 
+            // button1
+            // 
+            button1.Location = new Point(128, 130);
+            button1.Name = "button1";
+            button1.Size = new Size(75, 23);
+            button1.TabIndex = 5;
+            button1.Text = "button1";
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
             // 
             // DiagramasOperacion
             // 
@@ -77,5 +88,6 @@
 
         private Panel panelPrincipal;
         private PictureBox pictureBox1;
+        private Button button1;
     }
 }
